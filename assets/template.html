@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="__SEARCH__">
+<style>
+/* 设计说明：背景是一整天的天色（日出→正午→黄昏→深夜→日出），前景的每个点是一段真实的 10 分钟。
+   除了点和天色，其他元素都保持安静。要改风格，优先改 SKY、DOT_DAY、DOT_NIGHT 三处。 */
+@font-face{font-family:Num;src:url(data:font/woff2;base64,__FONT__) format("woff2");font-weight:1 1000}
+:root{--ink:#13233a;--soft:rgba(19,35,58,.74);--line:rgba(19,35,58,.22);--hot:#c9371a;
+  --cn:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif}
+:root.night{--ink:#f1f5fc;--soft:rgba(232,239,250,.8);--line:rgba(232,239,250,.24);--hot:#ffcf73}
+*{box-sizing:border-box;min-width:0}
+html{background:#b9d2df;-webkit-text-size-adjust:100%}
+body{margin:0;font:17px/1.75 var(--cn);color:var(--ink);transition:color .45s;overflow-x:clip}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1,h2{font-weight:800;line-height:1.22;text-wrap:balance;white-space:pre-line}
+h1{font-size:clamp(38px,6vw,84px)}
+h2{font-size:clamp(29px,4vw,54px)}
+h3{font-size:clamp(20px,2vw,25px);line-height:1.4;font-weight:700}
+p{white-space:pre-line;max-width:34em}
+.lead{font-size:clamp(16px,1.35vw,19px);color:var(--soft);margin-top:.9em}
+.cap{font-size:14px;color:var(--soft);margin-top:1em}
+.num{font-family:Num,var(--cn);font-weight:800;font-feature-settings:"tnum","lnum";line-height:1}
+.stage{height:185vh}
+.stage:first-child{height:150vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.txt{position:absolute;left:7vw;right:7vw}
+.wide .txt{top:69%}
+.side .txt{top:50%;transform:translateY(-50%);right:auto;width:34vw}
+.cover .txt{top:15%;max-width:64vw}
+.closing .txt{top:50%;transform:translateY(-50%);right:auto;width:42vw}
+.wide h2{max-width:22em}
+.long{padding:20vh 7vw 24vh}
+.long>*{max-width:1180px;margin-inline:auto}
+.long>h2+.lead{margin-top:.9em}
+.ghost{position:absolute;left:7vw;right:7vw;top:12%;height:54%;display:grid;place-items:center;font-size:min(34vw,52vh)}
+#bar{position:fixed;z-index:5;left:7vw;right:7vw;top:18px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#bar .num{font-size:26px;font-weight:700}
+button{font:600 15px/1 var(--cn);color:inherit;background:none;border:1.5px solid currentColor;border-radius:99px;min-height:44px;padding:0 20px;cursor:pointer;pointer-events:auto}
+button:hover{background:var(--ink);color:#fff}.night button:hover{color:#0b1532}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+/* 项目清单 */
+.plist{list-style:none;margin-top:7vh}
+.plist li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:6px 4vw;padding:26px 0;border-top:1px solid var(--line)}
+.plist .meta,.small{font-size:15px;color:var(--soft)}
+.plist svg{display:block;width:100%;height:34px;margin-top:12px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+/* 瞬间 */
+.mlist{list-style:none;margin-top:7vh}
+.mlist li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:4px 4vw;padding:30px 0;border-top:1px solid var(--line);align-items:baseline}
+.mlist .num{font-size:clamp(38px,5vw,68px);color:var(--hot)}
+/* 习惯 */
+.heat{display:grid;grid-template-columns:3em repeat(24,minmax(0,1fr));gap:3px;margin-top:6vh;font-size:13px;color:var(--soft);align-items:center}
+.heat i{display:block;height:clamp(16px,3.4vh,30px);border-radius:3px;background:var(--hot)}
+.heat b{font-weight:400;text-align:left;overflow:visible;white-space:nowrap}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6vh 6vw;margin-top:9vh}
+.bars{margin-top:18px;display:grid;gap:12px}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.2em;gap:14px;align-items:center;font-size:15px}
+.bars i{display:block;height:20px;background:var(--hot);border-radius:2px;min-width:2px}
+.bars .q{background:var(--soft)}
+.bars .num{font-size:24px;text-align:right}
+/* 建议 */
+.adv{list-style:none;margin-top:7vh}
+.adv li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px 5vw;padding:44px 0;border-top:2px solid var(--ink)}
+.adv .now{font-size:clamp(56px,7.4vw,108px);display:block}
+.adv .to{font-size:16px;margin-top:10px}
+.adv .to .num{font-size:28px;color:var(--hot)}
+.adv dl{margin-top:16px;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px 0}
+.adv dt{font-weight:700}
+.sign{margin-top:1.6em;font-weight:700}
+details{margin-top:0;font-size:15px;color:var(--ink)}
+summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}
+.sample{position:fixed;z-index:6;left:50%;transform:translateX(-50%);top:18px;font-size:14px;line-height:44px}
+@media(max-width:760px){
+  body{font-size:16px}
+  h1{font-size:min(9.2vw,44px)}
+  .side .txt,.closing .txt,.wide .txt{top:59%;transform:none;width:auto;right:7vw}
+  .cover .txt{top:13%;max-width:none}
+  .plist li,.mlist li,.adv li,.duo{grid-template-columns:minmax(0,1fr)}
+  .heat{gap:2px;grid-template-columns:2.4em repeat(24,minmax(0,1fr))}
+  .bars div{grid-template-columns:6.4em minmax(0,1fr) 3.4em;gap:10px}
+  .ghost{top:14%;height:40%}
+  .sample{top:62px;line-height:1.5}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="bar"><span class="num" id="clock" aria-hidden="true">06:00</span><button id="play" type="button"></button></div>
+<main id="main"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent), S = D.stats, T = D.story;
+const zh = !/^en/i.test(T.lang || 'zh');
+document.documentElement.lang = zh ? 'zh-CN' : 'en';
+const U = zh ? {play:'自动播放',stop:'停止播放',cal:'每一行是一个月，每一团点是一天，越大越忙。',clock:'一圈是一天，正上方是零点；越往外越接近年底。红色是 23 点到 5 点。',
+  night:'从左到右是一年，越往下夜越深。亮着的是零点以后的最后一个动静。',dot:k=>`每个点是有动静的 10 分钟${k>1?`（画面上 1 个点约合 ${k} 个）`:''}。`,
+  other:'其他',days:n=>`${n} 个活跃日`,files:n=>`动过 ${n} 个文件`,commits:n=>`${n} 次提交`,wd:['一','二','三','四','五','六','日'],h:'点',
+  mon:m=>`${m}月`,late:'23 点后仍在工作的日子占比',after:'熬过零点后的下一个工作日',nx:'熬夜次日',nm:'平常工作日',an:'次日与平常日的活跃时刻（个）',ev:'数据',act:'怎么做',to:'明年看',how:'这些数字是怎么来的',sample:'示例数据'}
+: {play:'Auto-play',stop:'Stop',cal:'Each row is a month, each cluster a day. Bigger means busier.',clock:'One turn is one day, midnight at the top; further out is later in the year. Red is 11pm to 5am.',
+  night:'Left to right is the year; lower is later at night. Lit dots are the last trace after midnight.',dot:k=>`Each dot is an active 10 minutes${k>1?` (about ${k} per dot drawn)`:''}.`,
+  other:'Other',days:n=>`${n} active days`,files:n=>`${n} files touched`,commits:n=>`${n} commits`,wd:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],h:'',
+  mon:m=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1],late:'Share of active days running past 11pm',after:'The workday after a past-midnight night',nx:'After',nm:'Usual',an:'Active moments per day',ev:'Data',act:'Try',to:'Watch next year',how:'Where these numbers come from',sample:'Sample data'};
+
+const DOT_DAY = ['#c9371a','#1a4a94','#0b6e55','#7d3169','#96590a','#2f4a5c','#5b6b2a'], DOT_NIGHT = ['#ff9473','#8db9ff','#6fdcb8','#eaa6d8','#ffcf73','#b4c4d4','#c5d68a'];
+const INK = '#13233a', PALE = '#e8eefa', GOLD = '#ffcf73', RED = '#c9371a', GREY = '#5d6f80';
+const YEAR = S.meta.year, NDAY = (Date.UTC(YEAR+1,0,1)-Date.UTC(YEAR,0,1))/864e5;
+const mdOf = d => { const x = new Date(Date.UTC(YEAR,0,1+d)); return [x.getUTCMonth(), x.getUTCDate()-1] };
+const fmt = n => Number(n).toLocaleString('en-US');
+
+/* ---------- 页面结构 ---------- */
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e };
+const add = (p, ...k) => { k.forEach(c => c && p.append(c)); return p };
+const lm = S.latest.time.split(':').map(Number), lateHour = lm[0] + lm[1]/60 + (lm[0] < 5 ? 24 : 0);
+const SC = T.scenes, skip = new Set(T.skip || []), scenes = [];
+const main = document.getElementById('main');
+function stage(id, layout, hour, form, cap){
+  const s = SC[id]; if (!s || skip.has(id)) return;
+  const sec = el('section', `stage ${layout}`), pin = add(el('div','pin')), tx = el('div','txt');
+  if (form === 'total' || form === 'time') { const g = el('div','ghost num', form === 'total' ? String(S.overview.moments) : S.latest.time); g.dataset.g = form; pin.append(g) }
+  add(tx, el(id === 'cover' ? 'h1' : 'h2', '', s.h), s.p && el('p','lead',s.p), cap && el('p','cap',cap), s.sign && el('p','sign',s.sign));
+  main.append(add(sec, add(pin, tx))); scenes.push({id, sec, hour, form, tx, pin});
+}
+function long(id, hour, fill, form='dust'){
+  const s = SC[id]; if (!s || skip.has(id)) return;
+  const sec = el('section','long'); if (s.h) sec.append(el('h2','',s.h)); if (s.p) sec.append(el('p','lead',s.p));
+  fill(sec, s); main.append(sec); scenes.push({id, sec, hour, form, long:true});
+}
+const CAP = 4200, stride = Math.max(1, Math.ceil(S.points.length / CAP));
+const P = S.points.filter((_, i) => i % stride === 0), N = P.length;
+
+stage('cover','cover',6.35,'sunrise');
+stage('total','wide',9,'total',U.dot(stride));
+stage('year','wide',11.5,'calendar',U.cal);
+stage('projects','side',14,'clusters');
+long('project_list',15.2,(sec,s) => {
+  const ul = el('ul','plist'), notes = s.notes || {}, max = s.max || 10;
+  S.projects.filter(p => notes[p.id] || !['一次性','散落'].includes(p.status)).slice(0,max).forEach((p,i) => {
+    const k = S.projects.indexOf(p), c = DOT_DAY[Math.min(k,6)], ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox',`0 0 ${NDAY} 34`); svg.setAttribute('preserveAspectRatio','none'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',`${p.first_zh} – ${p.last_zh}`);
+    const bar = (x,y,w,h,f) => { const r = document.createElementNS(ns,'rect'); Object.entries({x,y,width:w,height:h,fill:f}).forEach(a => r.setAttribute(...a)); svg.append(r) };
+    bar(0,33,NDAY,1,'rgba(19,35,58,.3)'); p.days.forEach(d => bar(d,3,1.05,30,c));
+    const L = el('div'), R = el('div');
+    add(L, el('h3','',p.name), el('p','meta',[p.category, U.days(p.active_days)].join(zh?'，':', ')), el('p','meta',p.commits ? U.commits(fmt(p.commits)) : U.files(fmt(p.files))));
+    add(R, notes[p.id] && el('p','',notes[p.id]), svg);
+    if (i === 0) { const ax = el('div','axis'); [1,4,7,10,12].forEach(m => ax.append(el('span','',U.mon(m)))); R.append(ax) }
+    ul.append(add(el('li'),L,R));
+  }); sec.append(ul);
+});
+stage('clock','side',17.2,'clock',U.clock);
+stage('night','wide',23.3,'nights',U.night);
+stage('latest','wide',Math.max(23.4,lateHour),'time');
+long('moments',28.4,(sec,s) => {
+  const ul = el('ul','mlist');
+  (s.items || []).forEach(m => ul.append(add(el('li'), el('div','num',m.mark), add(el('div'), el('h3','',m.title), el('p','small',m.text)))));
+  sec.append(ul);
+});
+long('habits',28.9,(sec,s) => {
+  const g = el('div','heat'), mx = Math.max(...S.heatmap.flat()) || 1; g.setAttribute('role','img');
+  g.setAttribute('aria-label', zh ? `一周里每个小时的活跃分布，最集中在 ${S.peak_hour.label}` : 'Active moments by weekday and hour');
+  const order = [...Array(24).keys()].map(i => (i+5)%24);
+  S.heatmap.forEach((r,w) => { g.append(el('span','',(zh?'周':'')+U.wd[w])); order.forEach(h => { const i = el('i'); i.style.opacity = r[h] ? .12+.88*Math.sqrt(r[h]/mx) : .05; i.title = `${h}:00  ${r[h]}`; g.append(i) }) });
+  g.append(el('span')); order.forEach((h,i) => g.append(el('b','',i%6===1 ? h+U.h : '')));
+  sec.append(g);
+  const duo = el('div','duo');
+  const bars = (title,rows,mx) => { const b = el('div','bars'); rows.forEach(([n,v,t,q]) => { const i = el('i',q?'q':''); i.style.width = Math.max(1,v/mx*100)+'%'; b.append(add(el('div'),el('span','',n),i,el('span','num',t))) }); return add(el('div'),el('h3','',title),b) };
+  if (S.quarters.length > 1 && S.quarters.some(q => q.late_ratio > 0)) duo.append(bars(U.late, S.quarters.map(q => [zh?q.name:'Q'+(S.quarters.indexOf(q)+1),q.late_ratio,Math.round(q.late_ratio*100)+'%']), Math.max(.01,...S.quarters.map(q => q.late_ratio))));
+  const A = S.after_late_night;
+  if (A) duo.append(add(bars(U.after,[[U.nx,A.next_day_moments,A.next_day_moments],[U.nm,A.normal_day_moments,A.normal_day_moments,1]],Math.max(A.next_day_moments,A.normal_day_moments)), el('p','cap',U.an)));
+  (s.items || []).forEach(m => duo.append(add(el('div'), el('h3','',m.title), el('p','',m.text))));
+  sec.append(duo);
+});
+long('advice',30.15,(sec,s) => {
+  const ul = el('ul','adv');
+  (s.items || []).forEach(a => {
+    const L = el('div'), R = el('div'), dl = el('dl'), to = el('p','to');
+    add(L, el('span','now num',a.now), el('p','small',a.now_label)); add(to, `${U.to}：${a.target_label || ''} `, el('span','num',a.target)); L.append(to);
+    add(dl, el('dt','',U.ev), el('dd','',a.evidence), el('dt','',U.act), el('dd','',a.action));
+    ul.append(add(el('li'), L, add(R, el('h3','',a.title), dl)));
+  }); sec.append(ul);
+});
+stage('closing','closing',30.7,'sun');
+{ const sec = el('section','long'); sec.style.paddingBlock = '4vh 10vh'; const d = el('details');
+  add(d, el('summary','',U.how)); (T.method || []).forEach(t => d.append(el('p','',t))); main.append(add(sec,d)); }
+if (T.sample) document.body.append(el('div','sample',U.sample));
+
+/* ---------- 天色 ---------- */
+const SKY = [[5.2,'#93abc0','#f0cdb4','#f0946a'],[6.4,'#b9d2df','#f6e3cf','#f3a77c'],[9,'#93c7e4','#d3e8ef','#f5f1e2'],[12,'#7cbce6','#bfe0ef','#e6f2ef'],[15,'#8fc4e0','#d6e7e4','#f4e9cf'],
+  [17.3,'#bfd2d3','#f5dba6','#f0a469'],[18.7,'#465a84','#a9645c','#d86f48'],[20.2,'#17264c','#2c3a63','#74454f'],[23,'#0a1230','#13204a','#1f2f5a'],[27.5,'#050a1c','#0a1430','#14214a'],
+  [29,'#0a1531','#1b294d','#5b3b47'],[29.55,'#577496','#cf9a86','#ee9d70'],[30.15,'#cbdde6','#f6e9da','#f5d2b6'],[30.8,'#b9d2df','#f6e3cf','#f3a77c']]
+  .map(k => [k[0],...k.slice(1).map(h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16)))]);
+function sky(h){ let i = 0; while (i < SKY.length-2 && h > SKY[i+1][0]) i++; const a = SKY[i], b = SKY[i+1], t = Math.min(1,Math.max(0,(h-a[0])/(b[0]-a[0])));
+  return [1,2,3].map(k => `rgb(${a[k].map((v,j) => Math.round(v+(b[k][j]-v)*t))})`) }
+const isNight = h => h > 18.15 && h < 29.6;
+
+/* ---------- 点阵 ---------- */
+const cv = document.getElementById('sky'), cx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W, H, R, mob;
+const rnd = i => { const x = Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x) };
+const q = P.map((p,i) => ({x:0,y:0,vx:0,vy:0,r:0,a:0,c:INK, X:0,Y:0,S:1,A:1,C:INK,G:0,g:0, d:0, k:.75+rnd(i)*.6}));
+const perm = P.map((_,i) => i).sort((a,b) => rnd(a+.5)-rnd(b+.5));
+const GA = Math.PI*(3-Math.sqrt(5));
+let labels = [], lines = [], labT = 0;
+const area = side => mob ? {x:W*.07,y:H*.11,w:W*.86,h:H*.44} : side ? {x:W*.45,y:H*.1,w:W*.5,h:H*.82} : {x:W*.07,y:H*.12,w:W*.86,h:H*.53};
+const set = (i,x,y,r,a,c,g=0) => { const p = q[i]; p.X=x; p.Y=y; p.S=r; p.A=a; p.C=c; p.G=g };
+const lab = (t,x,y,al='center',sz=14,w=500) => labels.push([t,x,y,al,sz,w]);
+const projCol = (k,n) => (n?DOT_NIGHT:DOT_DAY)[Math.min(k,6)];
+function disc(cx0,cy0,rad){ const s = rad/Math.sqrt(N); perm.forEach((i,j) => { const r = s*Math.sqrt(j+.5), t = j*GA; set(i,cx0+r*Math.cos(t),cy0+r*Math.sin(t),Math.min(11,s*.62*(1.12-.5*r/rad)),1,j%9===0?'#f0803a':'#dd4a22') }) }
+const F = {
+  sunrise(){ mob ? disc(W*.5,H*.98,Math.min(W*.46,H*.4)) : disc(W*.7,H*.98,Math.min(W*.3,H*.62)) },
+  sun(){ mob ? disc(W*.5,H*.31,Math.min(W*.36,H*.2)) : disc(W*.73,H*.48,Math.min(W*.2,H*.34)) },
+  dust(sc){ const n = isNight(sc.hour); P.forEach((p,i) => set(i,rnd(i)*W,rnd(i+7777)*H,1+rnd(i+3)*.9,n?.2:.1,n?PALE:INK)) },
+  text(str,col,g){
+    const A = area(), o = document.createElement('canvas'), c = o.getContext('2d',{willReadFrequently:true}); let fs = A.h*1.25;
+    const font = s => `800 ${s}px Num`; c.font = font(fs); const w = c.measureText(str).width; if (w > A.w) fs *= A.w/w;
+    o.width = Math.ceil(A.w); o.height = Math.ceil(A.h); c.font = font(fs); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    const m = c.measureText(str); c.fillText(str,A.w/2,A.h/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+    const d = c.getImageData(0,0,o.width,o.height).data; let cnt = 0; for (let i=3;i<d.length;i+=4) cnt += d[i]>128;
+    const st = Math.sqrt(cnt/N), pts = []; for (let y=st/2,ro=0;y<o.height;y+=st,ro++) for (let x=st/2+(ro%2)*st/2;x<o.width;x+=st) if (d[((y|0)*o.width+(x|0))*4+3]>128) pts.push([x,y]);
+    const ok = st < fs*.034, gh = document.querySelector(`[data-g=${g}]`); gh.style.opacity = ok?0:1;
+    if (!ok) { P.forEach((p,i) => set(i,rnd(i)*W,rnd(i+99)*H*.68,2,.35,col)); return }
+    perm.forEach((i,j) => { const t = pts[Math.min(pts.length-1,Math.floor(j*pts.length/N))] || [0,0]; set(i,A.x+t[0],A.y+t[1],st*.47,1,col) }) },
+  total(){ F.text(String(S.overview.moments),INK,'total') },
+  time(){ F.text(S.latest.time,isNight(lateHour)?GOLD:INK,'time') },
+  calendar(){
+    const A = area(), left = mob?34:48, cw = (A.w-left)/31, ch = A.h/12, cnt = {}, seen = {}; P.forEach(p => cnt[p[0]] = (cnt[p[0]]||0)+1);
+    const mx = Math.max(...Object.values(cnt)), rad = Math.min(cw,ch)*.56, s = rad/Math.sqrt(mx), top = Object.keys(cnt).reduce((a,b) => cnt[b]>cnt[a]?b:a);
+    P.forEach((p,i) => { const [m,d] = mdOf(p[0]), j = seen[p[0]] = (seen[p[0]]||0)+1, r = s*Math.sqrt(j-.5); set(i,A.x+left+(d+.5)*cw+r*Math.cos(j*GA),A.y+(m+.5)*ch+r*Math.sin(j*GA),Math.max(.7,s*.6),1,p[0]==top?RED:INK) });
+    for (let m=0;m<12;m++) lab(U.mon(m+1),A.x,A.y+(m+.5)*ch,'left',mob?12:14);
+    const cut = S.meta.days_so_far; for (let d=0;d<cut;d++) if (!cnt[d]) { const [m,k] = mdOf(d); lines.push([1,A.x+left+(k+.5)*cw,A.y+(m+.5)*ch,1.1]) } },
+  clusters(){
+    const A = area(true), top = 6, gs = []; P.forEach((p,i) => { const k = Math.min(p[2],top); (gs[k] = gs[k]||[]).push(i) });
+    const L = gs.map((g,k) => ({g,k,name:k<top?S.projects[k].name:U.other})).filter(x => x && x.g).sort((a,b) => b.g.length-a.g.length);
+    let f = .62, put; const pad = mob?15:22;
+    for (;;f*=.93) { put = []; let ok = true;
+      for (const b of L) { b.r = Math.max(9,Math.sqrt(b.g.length*A.w*A.h*f/(Math.PI*N))); let hit = false;
+        for (let t=0;t<2600 && !hit;t++) { const rr = Math.sqrt(t/2600)*Math.max(A.w,A.h)*.62, x = A.x+A.w/2+rr*Math.cos(t*GA)*1.15, y = A.y+A.h/2-pad/2+rr*Math.sin(t*GA), tw = Math.max(b.r,b.name.length*(mob?6.6:7.8));
+          if (x-tw<A.x||x+tw>A.x+A.w||y-b.r<A.y||y+b.r+pad*1.5>A.y+A.h) continue;
+          if (put.every(o => { const dx=x-o.x, dy=y-o.y; return Math.hypot(dx,dy)>b.r+o.r+8 && !(Math.abs(dx)<tw+o.tw && Math.abs((y+b.r+pad*.7)-(o.y+o.r+pad*.7))<pad) && Math.hypot(Math.max(0,Math.abs(dx)-o.tw),y-(o.y+o.r+pad*.7))>b.r+13 && Math.hypot(Math.max(0,Math.abs(dx)-tw),o.y-(y+b.r+pad*.7))>o.r+13 })) { put.push({x,y,r:b.r,tw,b}); hit = true } }
+        if (!hit) { ok = false; break } }
+      if (ok || f < .06) break }
+    P.forEach((_,i) => set(i,W/2,H*1.1,1,0,INK));
+    put.forEach(o => { const s = o.r/Math.sqrt(o.b.g.length); o.b.g.forEach((i,j) => { const r = s*Math.sqrt(j+.5); set(i,o.x+r*Math.cos(j*GA),o.y+r*Math.sin(j*GA),Math.min(7,s*.66),1,o.b.k<top?projCol(o.b.k):GREY) }); lab(o.b.name,o.x,o.y+o.r+pad*.75,'center',mob?12.5:15,700) }) },
+  clock(){
+    const A = area(true), rr = Math.min(A.w,A.h)/2-26, x0 = A.x+A.w/2, y0 = A.y+A.h/2, sz = Math.max(1.2,Math.min(3.4,rr/Math.sqrt(N)*.42));
+    P.forEach((p,i) => { const t = (p[1]+rnd(i)*10)/1440*2*Math.PI-Math.PI/2, r = rr*(.24+.76*p[0]/NDAY), n = p[1]>=1380||p[1]<300; set(i,x0+r*Math.cos(t),y0+r*Math.sin(t),n?sz*1.15:sz,n?1:.72,n?RED:INK) });
+    [0,3,6,9,12,15,18,21].forEach(h => { const t = h/24*2*Math.PI-Math.PI/2; lab(h+(zh?'点':':00'),x0+(rr+17)*Math.cos(t),y0+(rr+17)*Math.sin(t),'center',14,h%6?400:700) });
+    lines.push([2,x0,y0,rr+4],[2,x0,y0,rr*.24-4]) },
+  nights(){
+    const A = area(); A.h -= mob?22:34; const left = mob?38:52, x = d => A.x+left+d/NDAY*(A.w-left), y = m => A.y+((m-1380+1440)%1440)/360*A.h, last = {};
+    P.forEach((p,i) => { const m = (p[1]-300+1440)%1440; if (m>=1140 && (last[p[0]]==null || m>(P[last[p[0]]][1]-300+1440)%1440)) last[p[0]] = i });
+    P.forEach((p,i) => { if (p[1]>=1380||p[1]<300) { const l = last[p[0]]===i; set(i,x(p[0]+.5),y(p[1]),l?(mob?2.2:3.1):1.5,l?1:.5,l?GOLD:PALE,l?1:0) } else set(i,rnd(i)*W,H*(1.03+rnd(i+5)*.1),1.2,0,PALE) });
+    [23,0,1,2,3,4,5].forEach(h => { const v = y(h*60%1440)+(h===5?A.h:0), yy = h===5?A.y+A.h:v; lab(`${h}${zh?'点':':00'}`,A.x,yy,'left',13); lines.push([3,A.x+left,yy,A.x+A.w]) });
+    for (let m=0;m<12;m+=mob?3:1) lab(U.mon(m+1),x((Date.UTC(YEAR,m,15)-Date.UTC(YEAR,0,1))/864e5),A.y+A.h+18,'center',13) }
+};
+let cur = null;
+function form(sc, snap){ labels = []; lines = []; labT = 0; F[sc.form](sc); cur = sc; q.forEach((p,i) => { p.d = snap||still?0:rnd(i+42)*.45; if (snap||still) land(p) }); if (snap||still) labT = 1 }
+const land = p => { p.x=p.X; p.y=p.Y; p.r=p.S; p.a=p.A; p.c=p.C; p.g=p.G; p.vx=p.vy=0 };
+const halo = document.createElement('canvas'); halo.width = halo.height = 64;
+{ const c = halo.getContext('2d'), g = c.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,207,115,.55)'); g.addColorStop(.35,'rgba(255,190,90,.16)'); g.addColorStop(1,'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(0,0,64,64) }
+
+/* ---------- 滚动 → 时间 ---------- */
+let hour = 6.3;
+function where(){
+  const vh = innerHeight; let i = 0; scenes.forEach((s,k) => { s.top = s.sec.getBoundingClientRect().top; if (s.top < vh*.55) i = k });
+  let h = scenes[0].hour; for (let k=1;k<scenes.length;k++) { const t = Math.min(1,Math.max(0,(vh*.92-scenes[k].top)/(vh*.84))); h += (scenes[k].hour-h)*t }
+  hour = h; document.documentElement.classList.toggle('night',isNight(h));
+  const m = Math.round(h*60)%1440; document.getElementById('clock').textContent = `${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+  scenes.forEach((s,k) => { if (s.long) return; const len = s.sec.offsetHeight-vh, p = -s.top/vh, end = (len+s.top)/vh; s.o = Math.min(k?1:1, k?Math.max(0,Math.min(1,(p+.3)/.28)):1, k<scenes.length-1?Math.max(0,Math.min(1,(end+.3)/.28)):1); s.tx.style.opacity = s.o; const g = s.pin.querySelector('.ghost'); if (g) g.style.visibility = s.o>.05?'visible':'hidden' });
+  if (cur !== scenes[i]) form(scenes[i]);
+}
+/* ---------- 绘制 ---------- */
+let lastT = 0;
+function draw(now){
+  const dt = Math.min(.034,(now-lastT)/1000||.016); lastT = now; where();
+  cx.setTransform(R,0,0,R,0,0); const c = sky(hour), g = cx.createLinearGradient(0,0,0,H); g.addColorStop(0,c[0]); g.addColorStop(.58,c[1]); g.addColorStop(1,c[2]); cx.globalAlpha = 1; cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  const B = new Map(); labT = Math.min(1,labT+dt*(labT<.0001?.6:1.1));
+  q.forEach((p,i) => {
+    if (p.d > 0) p.d -= dt; else { const k = 34*p.k, ax = (p.X-p.x)*k-p.vx*9.6, ay = (p.Y-p.y)*k-p.vy*9.6; p.vx += ax*dt; p.vy += ay*dt; p.x += p.vx*dt; p.y += p.vy*dt; const e = 1-Math.exp(-dt*5); p.r += (p.S-p.r)*e; p.a += (p.A-p.a)*e; p.g += (p.G-p.g)*e; p.c = p.C }
+    if (p.a < .02) return; let a = p.a; if (p.g > .3 && !still) a *= .8+.2*Math.sin(now/700+i);
+    const key = p.c+(Math.round(a*10)); let b = B.get(key); if (!b) B.set(key,b = {c:p.c,a:Math.round(a*10)/10,l:[]}); b.l.push(p) });
+  if (cur.form === 'nights') { cx.globalCompositeOperation = 'lighter'; q.forEach(p => { if (p.g > .1) { cx.globalAlpha = p.g*p.a; const s = mob?20:30; cx.drawImage(halo,p.x-s/2,p.y-s/2,s,s) } }); cx.globalCompositeOperation = 'source-over' }
+  B.forEach(b => { cx.globalAlpha = b.a; cx.fillStyle = b.c; cx.beginPath(); b.l.forEach(p => { if (p.r < 1.15) cx.rect(p.x-p.r*.9,p.y-p.r*.9,p.r*1.8,p.r*1.8); else { cx.moveTo(p.x+p.r,p.y); cx.arc(p.x,p.y,p.r,0,6.2832) } }); cx.fill() });
+  const la = Math.max(0,labT*1.7-.7)*(cur.o??1), ink = isNight(hour)?'232,239,250':'19,35,58';
+  if (la > .01) { cx.globalAlpha = la; cx.lineWidth = 1;
+    lines.forEach(l => { cx.strokeStyle = cx.fillStyle = `rgba(${ink},${l[0]===1?.38:.18})`; cx.beginPath(); if (l[0]===3) { cx.moveTo(l[1],l[2]); cx.lineTo(l[3],l[2]); cx.stroke() } else { cx.arc(l[1],l[2],l[3],0,6.2832); l[0]===1?cx.fill():cx.stroke() } });
+    cx.fillStyle = `rgb(${ink})`; cx.textBaseline = 'middle'; labels.forEach(l => { cx.font = `${l[5]} ${l[4]}px ${getComputedStyle(document.body).fontFamily}`; cx.textAlign = l[3]; cx.fillText(l[0],l[1],l[2]) }) }
+  if (!frozen) requestAnimationFrame(draw);
+}
+let frozen = false;
+function size(){ const w = cv.clientWidth, h = cv.clientHeight; if (w === W && Math.abs(h-H) < 90 && mob) return; W = w; H = h; mob = W <= 760; R = Math.min(2,devicePixelRatio||1); cv.width = W*R; cv.height = H*R; if (cur) form(cur,true) }
+
+/* ---------- 自动播放 ---------- */
+const btn = document.getElementById('play'); btn.textContent = U.play; let auto = 0;
+const stop = () => { if (auto) { auto = 0; btn.textContent = U.play; btn.setAttribute('aria-pressed','false') } };
+const spot = s => { const t = s.sec.getBoundingClientRect().top+scrollY; return s.long ? t : t+(s.sec.offsetHeight-innerHeight)*.5 };
+const ease = t => t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, wait = ms => new Promise(r => setTimeout(r,ms));
+function glide(to,ms,id,fn=ease){ return new Promise(res => { const a = scrollY, t0 = performance.now(); if (still) { scrollTo(0,to); return res() } const f = n => { if (auto !== id) return res(); const t = Math.min(1,(n-t0)/ms); scrollTo(0,a+(to-a)*fn(t)); t<1?requestAnimationFrame(f):res() }; requestAnimationFrame(f) }) }
+btn.onclick = async () => {
+  if (auto) return stop(); const id = auto = Date.now(); btn.textContent = U.stop; btn.setAttribute('aria-pressed','true');
+  let i = Math.max(0,scenes.indexOf(cur)); if (i === scenes.length-1) { i = 0 }
+  for (; i<scenes.length && auto===id; i++) { const s = scenes[i]; await glide(spot(s),i?2000:600,id); if (auto!==id) return;
+    if (s.long) { await wait(1200); const d = s.sec.offsetHeight-innerHeight; if (d>0) await glide(spot(s)+d,d*11,id,t => t) } else await wait(s.id==='latest'?7000:5600) }
+  if (auto===id) stop() };
+['wheel','touchstart','pointerdown'].forEach(e => addEventListener(e,ev => { if (e==='wheel' || !btn.contains(ev.target)) stop() },{passive:true}));
+addEventListener('keydown',e => { if (e.key!=='ArrowRight' && e.key!=='ArrowLeft') { if (e.target!==btn) stop(); return } stop(); const n = scenes[scenes.indexOf(cur)+(e.key==='ArrowRight'?1:-1)]; if (n) scrollTo({top:spot(n),behavior:still?'auto':'smooth'}) });
+
+/* 截图检查用：yir.show('night') 直接跳到某一幕并落定 */
+window.yir = {ids:scenes.map(s => s.id), show(id){ const s = scenes.find(x => x.id===id); scrollTo(0,spot(s)); frozen = true; where(); form(s,true); draw(performance.now()) }};
+document.fonts.load('800 100px Num','0123456789:,').finally(() => { size(); addEventListener('resize',size); where(); q.forEach((p,i) => { p.x = p.X; p.y = H*1.05+rnd(i)*H*.5; p.r = p.S; p.a = 1; p.c = p.C; p.d = rnd(i)*1.1 }); if (still) q.forEach(land); requestAnimationFrame(draw) });
+}
+</script>
+</body>
+</html>

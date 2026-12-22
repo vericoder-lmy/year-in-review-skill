@@ -1,0 +1,191 @@
+{
+ "bpm": 120,
+ "from": "2026-01-01",
+ "facts": {
+  "seen": 958
+ },
+ "scenes": [
+  {
+   "type": "prompt",
+   "beats": 8,
+   "ground": "ivory",
+   "lead": "今天，\n你发来一行路径。",
+   "text": "D:\\工作",
+   "start": 1,
+   "send": 7,
+   "burst": "ink",
+   "music": "type"
+  },
+  {
+   "type": "scan",
+   "beats": 8,
+   "flip": 5,
+   "ratio": 0.15,
+   "names": [
+    "logo_v3.ai",
+    "交付说明.docx",
+    "镜头12.mp4",
+    "年终汇报_终版改.pptx",
+    "src_7.ts"
+   ],
+   "a": {
+    "num": "{facts.seen}",
+    "top": "看过",
+    "bot": "个文件"
+   },
+   "b": {
+    "num": "{overview.files_touched}",
+    "top": "今年，你动过其中",
+    "bot": "个"
+   },
+   "music": "build"
+  },
+  {
+   "type": "title",
+   "beats": 8,
+   "year": 2026,
+   "text": "你的年度总结",
+   "media": [
+    "pcb",
+    "web",
+    "render"
+   ],
+   "music": "drop"
+  },
+  {
+   "type": "calendar",
+   "beats": 10,
+   "focus": 6,
+   "big": {
+    "num": "{overview.active_days}",
+    "text": "天里，留下了动静。"
+   },
+   "focus_text": "最长的一段，\n一天都没断过。",
+   "music": "groove"
+  },
+  {
+   "type": "streak",
+   "beats": 6,
+   "num": "{streak.days}",
+   "top": "{streak.from_zh} 至 {streak.to_zh}",
+   "text": "天，没有停过",
+   "sub": "然后你休息了一下。",
+   "sub_at": 3.5,
+   "music": "full"
+  },
+  {
+   "type": "project",
+   "name": "记账小程序",
+   "project": "记账小程序",
+   "line": "提交了 {projects.0.commits} 次，修了 {commit_words.修复} 次。",
+   "ground": "ivory",
+   "music": "full",
+   "shots": [
+    {
+     "src": "schematic",
+     "beats": 1,
+     "label": "原理图",
+     "panx": [
+      0,
+      0.5
+     ],
+     "zoom": 0.12
+    },
+    {
+     "src": "pcb",
+     "beats": 1,
+     "label": "PCB",
+     "bg": "#000000"
+    },
+    {
+     "src": "web",
+     "beats": 2,
+     "label": "网页",
+     "pan": [
+      0,
+      0.6
+     ]
+    },
+    {
+     "beats": 4,
+     "step": 0.5,
+     "strike": [
+      "logo_最终",
+      "logo_最终版2",
+      "logo_最终最终"
+     ],
+     "end": "这次真的最终了。",
+     "end_at": 2.5
+    }
+   ]
+  },
+  {
+   "type": "nights",
+   "beats": 8,
+   "num": "{late.after_0}",
+   "text": "个晚上，过了零点还没停。",
+   "music": "night"
+  },
+  {
+   "type": "moment",
+   "beats": 20,
+   "date": "9 月 12 日，周六。",
+   "clock_at": 2,
+   "ticks": 6,
+   "time": 15420,
+   "doing": "正在保存……",
+   "done": "已保存",
+   "dawn": 12,
+   "music": "still",
+   "lines": [
+    {
+     "at": 8.5,
+     "text": "字幕定稿.srt",
+     "y": 1130,
+     "size": 88,
+     "hot": true
+    },
+    {
+     "at": 12.5,
+     "text": "这次，它真的定稿了。",
+     "y": 1300,
+     "size": 58,
+     "w": 600
+    }
+   ]
+  },
+  {
+   "type": "advice",
+   "lead": "明年，\n只改一件事。",
+   "lead_beats": 2,
+   "each": 6,
+   "music": "soft",
+   "items": [
+    {
+     "title": "把收工时间往回拨",
+     "now": "{rhythm.typical_end}",
+     "now_label": "典型的一天，最后一次保存的时间",
+     "target": "22:00",
+     "target_label": "明年的收工时间",
+     "flip": 2,
+     "action": "21:45 响一次闹钟：写下明天的第一步，然后关机。"
+    }
+   ]
+  },
+  {
+   "type": "prompt",
+   "beats": 14,
+   "ground": "ivory",
+   "lead": "那么，",
+   "text": "明年，先做点什么？",
+   "start": 0.5,
+   "send": 4,
+   "reply": "先睡一觉。",
+   "reply_at": 5,
+   "sign": [
+    "{overview.active_days} 天，都算数。"
+   ],
+   "music": "end"
+  }
+ ]
+}

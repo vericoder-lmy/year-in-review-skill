@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.DS_Store
+Thumbs.db
+_年度总结/
+scan.json
+mapping.json
+stats.json
+story.json
+video.json
+film/
+*.mp4

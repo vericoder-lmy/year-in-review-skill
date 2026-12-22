@@ -1,0 +1,59 @@
+{
+  "lang": "zh",
+  "title": "2026 年度总结",
+  "sample": true,
+  "scenes": {
+    "cover": {"h": "2026，\n太阳升起过很多次，\n有几次你也在场。", "p": "这一页里的每个点，都是你今年真实留下的十分钟。往下走，从早到晚，再走一遍。"},
+    "total": {"h": "一共 {overview.moments|n} 个时刻", "p": "散在 {overview.active_days} 天里，动过 {overview.files_touched|n} 个文件，提交过 {overview.commits|n} 次代码。"},
+    "year": {"h": "最满的一天是{busiest_day.date_zh}", "p": "从 {busiest_day.from} 到第二天 {busiest_day.to}。那天你同时顾着{projects.0.name}、{projects.1.name}和{projects.2.name}。"},
+    "projects": {"h": "{overview.projects} 件事，\n分走了这一年", "p": "{projects.0.name}拿走了 {projects.0.share|pct}。你可能没觉得自己偏心，但时间记得。"},
+    "project_list": {
+      "h": "它们各自走了多远", "p": "每一道竖线，是你为它坐下来的一天。",
+      "notes": {
+        "代码/记账小程序": "从{projects.0.first_zh}陪到{projects.0.last_zh}，中间断过两次，又都捡了回来。提交记录里有 {commit_words.修复} 次修复，它不完美，但你没放下它。",
+        "代码/客户后台": "{projects.1.span_days} 天里提交 {projects.1.commits} 次，{projects.1.late_share|pct} 的时刻在 23 点以后。这是今年最赶的一段。",
+        "短视频": "下半年才开始，却出现在 {projects.2.active_days} 个不同的日子里，是最细水长流的一件。",
+        "品牌设计": "一套标志改到了“最终最终”。{projects.3.last_zh}之后，它终于真的最终了。"
+      }
+    },
+    "clock": {"h": "别人下班以后，\n你还有一班", "p": "全天最密的是 {peak_hour.label}。但 {dayparts.night_23_5|pct} 的时刻，落在 23 点以后。"},
+    "night": {"h": "有 {late.after_23} 个晚上，过了 23 点还没停", "p": "其中 {late.after_0} 个晚上过了零点，{late.after_2} 个过了两点。{late.worst_month}最密，有 {late.worst_month_nights} 晚。"},
+    "latest": {"h": "{latest.date_zh}，{latest.weekday}，凌晨", "p": "你改完了《{latest.project}》里的 {latest.label}。没有人知道这件事，文件的修改时间替你记着。"},
+    "moments": {
+      "h": "还有这些时刻",
+      "items": [
+        {"mark": "{first.time}", "title": "{first.date_zh}，今年的第一个动静", "text": "{first.project}：{first.what}。"},
+        {"mark": "{streak.days} 天", "title": "最长的一次没有停", "text": "{streak.from_zh}到{streak.to_zh}，每天都有痕迹。"},
+        {"mark": "{longest_day.span_hours|n} 小时", "title": "{longest_day.date_zh}，最长的一天", "text": "第一个动静在 {longest_day.from}，最后一个在 {longest_day.to}。"},
+        {"mark": "{comebacks.0.gap_days} 天", "title": "“{comebacks.0.name}”隔了这么久，又被打开", "text": "放下过的事还能捡起来，这本身就不容易。"}
+      ]
+    },
+    "habits": {
+      "h": "你其实有两个上班时间", "p": "白天一个，在 {peak_hour.label}最集中；深夜还有一个。颜色越亮，你越常在。",
+      "items": [
+        {"title": "{best_weekday}最能干活", "text": "平均每个{best_weekday}有 {weekday_avg.周一} 个活跃时刻，周日只有 {weekday_avg.周日} 个。"},
+        {"title": "周末只休了一部分", "text": "{weekend.total} 个周末日里，有 {weekend.active_days} 天能找到工作的痕迹。"}
+      ]
+    },
+    "advice": {
+      "h": "明年，可以只改三件事", "p": "都不大，而且一年后能用同一份数据对照。",
+      "items": [
+        {"title": "把收工线从零点挪回 23 点", "now": "{late.ratio|pct}", "now_label": "的活跃日在 23 点后还有动静", "target_label": "这个占比降到", "target": "30%",
+         "evidence": "{overview.active_days} 个活跃日里有 {late.after_23} 天过了 23 点。好消息是第四季度已经从 {quarters.0.late_ratio|pct} 降到 {quarters.3.late_ratio|pct}。",
+         "action": "22:30 设一个“写交接”的提醒：用两行字记下明天从哪里接着做，然后关机。多数深夜的最后一小时，是怕忘了思路。"},
+        {"title": "每周留出一个完整的周末日", "now": "{weekend.active_days}", "now_label": "个周末日在工作，全年一共 {weekend.total} 个", "target_label": "工作的周末日不超过", "target": "50 天",
+         "evidence": "周末有痕迹的比例是 {weekend.ratio|pct}，最长一次连续 {streak.days} 天没有停。",
+         "action": "固定留周日。周末非做不可的事，集中到周六上午一次做完。"},
+        {"title": "别再用文件名存版本", "now": "{files.top_family.count}", "now_label": "个名字，存的是同一个文件", "target_label": "同一文件的版本数不超过", "target": "3 个",
+         "evidence": "有 {files.version_families} 组文件靠改名存版本，一共 {files.version_files} 个。",
+         "action": "只留一个当前文件，旧版移进“历史”文件夹，按日期命名。明年找文件时不用再猜哪个才是最终。"}
+      ]
+    },
+    "closing": {"h": "天亮了。", "p": "{overview.active_days} 天，{overview.projects} 件事，\n有的做完了，有的停在半路。\n\n它们都算数。\n明年，慢一点也可以。", "sign": "截至 {meta.cutoff_zh}"}
+  },
+  "method": [
+    "数据来自你指定的文件夹：文件的名称和修改时间，以及你本人的 git 提交记录。",
+    "一个“时刻”是有动静的 10 分钟；一天从早上 5 点算起，凌晨的工作算在前一天。批量解压和定时任务产生的文件已经排除。",
+    "每个文件只留下最后一次修改时间，所以活跃天数和时长都是下限，真实的你只会更忙。"
+  ]
+}
